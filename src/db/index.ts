@@ -18,6 +18,7 @@ export const pool =
     connectionString: databaseUrl,
     ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
     max: 10,
+    connectionTimeoutMillis: 8_000,
   });
 
 if (process.env.NODE_ENV !== "production") {

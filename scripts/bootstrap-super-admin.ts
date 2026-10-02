@@ -5,12 +5,17 @@
 import "./load-env";
 import { systemService } from "../src/modules/system";
 import { pool } from "../src/db";
+import { logger } from "../src/shared/logger";
+
+logger.info("Super-admin bootstrap command started");
 
 systemService
   .bootstrapSuperAdmin()
-  .then((result) => console.log(`✔ Super admin: ${result}`))
+  .then((result) => {
+    logger.info("Super-admin bootstrap command finished", { result });
+  })
   .catch((error) => {
-    console.error("✖ Bootstrap failed", error);
+    logger.error("Super-admin bootstrap command failed", error);
     process.exitCode = 1;
   })
   .finally(() => pool.end());

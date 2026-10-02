@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { JsonLd } from "@/components/seo/json-ld";
-import { Recycle, Leaf, QrCode, ShoppingBag, Store } from "lucide-react";
+import { Recycle } from "lucide-react";
 import { SearchBar } from "@/components/home/search-bar";
 import { CategoryRow } from "@/components/home/category-row";
 import { FoodCard } from "@/components/food/food-card";
@@ -12,8 +11,11 @@ import { impactService } from "@/modules/impact";
 import { BRAND } from "@/shared/constants/branding";
 import { FOOD_CATEGORY_META, type FoodCategory } from "@/shared/constants/food";
 import { ROUTES } from "@/shared/constants/endpoints";
-import { formatMoney, formatNumber } from "@/shared/utils";
-import { pageMetadata, SITE_URL } from "@/shared/seo/site";
+import { formatNumber } from "@/shared/utils";
+import { pageMetadata } from "@/shared/seo/site";
+import { logger } from "@/shared/logger";
+import { db } from "@/db";
+import { sql } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -26,38 +28,60 @@ export const metadata: Metadata = pageMetadata({
 
 const QUICK_CATEGORIES: FoodCategory[] = ["prepared_meal", "baked_good", "raw_vegetable", "fresh_fruit", "dairy", "beverage"];
 
-const STEPS = [
-  { Icon: ShoppingBag, title: "Reserve", body: "Browse surplus from kitchens, bakeries and shops near you — then reserve at up to 70% off." },
-  { Icon: QrCode, title: "Pay & collect", body: "Pay securely with Paystack (M-Pesa or card). Show your QR code during the pickup window." },
-  { Icon: Leaf, title: "Make an impact", body: "Every rescue keeps good food out of landfill and cuts CO₂ — tracked on your profile." },
-];
-
 export default async function HomePage() {
-  const user = await authService.currentUser();
-  const [sections, favorites, impact] = await Promise.all([
-    listingQueries.homepageSections(),
-    listingQueries.favoriteSet(user?.id),
-    impactService.platform(),
-  ]);
-  const hasListings = sections.some((section) => section.data.length > 0);
-  const howToSchema = {
-    "@context": "https://schema.org",
-    "@type": "HowTo",
-    name: "How to rescue surplus food with NourishGo",
-    description: "Reserve discounted surplus food, pay securely and collect it from the vendor.",
-    totalTime: "PT5M",
-    step: STEPS.map((step, index) => ({
-      "@type": "HowToStep",
-      position: index + 1,
-      name: step.title,
-      text: step.body,
-      url: `${SITE_URL}/#how-it-works`,
-    })),
+  let user = null as Awaited<ReturnType<typeof authService.currentUser>>;
+  let sections: Awaited<ReturnType<typeof listingQueries.homepageSections>> = [];
+  let impact: Awaited<ReturnType<typeof impactService.platform>> = {
+    itemsRescued: 0,
+    foodSavedKg: 0,
+    co2AvoidedKg: 0,
+    moneySavedCents: 0,
+    orders: 0,
+    revenueCents: 0,
   };
 
+  let databaseAvailable = false;
+  try {
+    await db.execute(sql`select 1`);
+    databaseAvailable = true;
+  } catch (error) {
+    logger.error("Homepage database unavailable; rendering without database data", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+
+  if (databaseAvailable) {
+    const [userResult, sectionsResult, impactResult] = await Promise.allSettled([
+      authService.currentUser(),
+      listingQueries.homepageSections(),
+      impactService.platform(),
+    ]);
+    user = userResult.status === "fulfilled" ? userResult.value : null;
+    sections = sectionsResult.status === "fulfilled" ? sectionsResult.value : [];
+    impact = impactResult.status === "fulfilled" ? impactResult.value : impact;
+    for (const [task, result] of [
+      ["homepage-authentication", userResult],
+      ["homepage-listings", sectionsResult],
+      ["homepage-impact", impactResult],
+    ] as const) {
+      if (result.status === "rejected") {
+        logger.error("Homepage data unavailable; rendering a resilient fallback", {
+          task,
+          error: result.reason instanceof Error ? result.reason.message : String(result.reason),
+        });
+      }
+    }
+  }
+  const favoriteResult = user ? await Promise.allSettled([listingQueries.favoriteSet(user.id)]) : null;
+  if (favoriteResult?.[0].status === "rejected") {
+    logger.error("Homepage favorites unavailable; rendering without favorite selections", {
+      error: favoriteResult[0].reason instanceof Error ? favoriteResult[0].reason.message : String(favoriteResult[0].reason),
+    });
+  }
+  const favorites = favoriteResult?.[0].status === "fulfilled" ? favoriteResult[0].value : new Set<string>();
+  const hasListings = sections.some((section) => section.data.length > 0);
   return (
     <main>
-      <JsonLd data={howToSchema} />
       <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-cream to-white">
         <div className="pointer-events-none absolute -left-32 top-10 h-96 w-96 rounded-full bg-brand-200/50 blur-3xl" aria-hidden />
         <div className="pointer-events-none absolute -right-24 top-40 h-80 w-80 rounded-full bg-accent-100/70 blur-3xl" aria-hidden />
@@ -108,59 +132,17 @@ export default async function HomePage() {
             ))
         ) : (
           <EmptyState
-            title="Fresh rescues are on the way"
-            description="Vendors publish surplus throughout the day. Check back soon — or list your own surplus food."
-            action={<Link href={ROUTES.becomeVendor} className={buttonClass("primary")}>Become a vendor</Link>}
+            plain
+            showIcon={false}
+            title={databaseAvailable ? "Fresh rescues are on the way" : "We’re briefly offline"}
+            description={
+              databaseAvailable
+                ? "Vendors publish surplus throughout the day. Check back soon — or list your own surplus food."
+                : "We’re having trouble connecting to NourishGo right now. Please try again in a little while."
+            }
+            action={databaseAvailable ? <Link href={ROUTES.becomeVendor} className={buttonClass("primary")}>Become a vendor</Link> : undefined}
           />
         )}
-
-        <section id="how-it-works" className="scroll-mt-24 border-t border-stone-200 pt-10">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-stone-400">How it works</p>
-          <div className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-3">
-            {STEPS.map(({ Icon, title, body }, index) => (
-              <div key={title} className="sm:border-l sm:border-stone-200 sm:pl-6 sm:first:border-l-0 sm:first:pl-0">
-                <div className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4 text-brand-600" />
-                  <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-stone-400">Step {index + 1}</span>
-                </div>
-                <h3 className="mt-2.5 text-[17px] font-extrabold tracking-tight text-ink">{title}</h3>
-                <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-stone-500">{body}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="border-t border-stone-200 pt-10">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div className="max-w-xl">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-accent-600">For restaurants, bakeries &amp; shops</p>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Turn tonight&apos;s surplus into revenue.</h2>
-              <p className="mt-2 text-[15px] leading-7 text-stone-500">
-                List in under a minute, get paid through Paystack, and hand over with a pickup code.
-              </p>
-            </div>
-            <Link href={ROUTES.becomeVendor} className={buttonClass("primary")}>
-              <Store className="h-4 w-4" /> Become a vendor
-            </Link>
-          </div>
-
-          <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-4">
-            {[
-              ["Meals rescued", formatNumber(impact.itemsRescued)],
-              ["CO₂ avoided", `${formatNumber(impact.co2AvoidedKg)} kg`],
-              ["Saved by buyers", formatMoney(impact.moneySavedCents)],
-              ["Paid to vendors", formatMoney(impact.revenueCents)],
-            ].map(([label, value]) => (
-              <div key={label} className="border-l border-stone-200 pl-4 first:border-l-0 first:pl-0 sm:border-l sm:first:border-l-0">
-                <dt className="text-xs font-semibold text-stone-500">{label}</dt>
-                <dd className="mt-1 text-[22px] font-extrabold tracking-tight text-ink">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-6 text-xs text-stone-400">
-            Counted from collected orders. <Link href={ROUTES.impact} className="font-bold text-stone-500 underline-offset-2 hover:text-brand-700 hover:underline">See how we measure impact</Link>
-          </p>
-        </section>
       </div>
     </main>
   );

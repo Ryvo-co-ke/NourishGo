@@ -3,7 +3,56 @@ import { sql } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
-function healthPage(ready: boolean) {
+const GLOBAL_STYLES = `
+  * { box-sizing: border-box; }
+  @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("/fonts/plus-jakarta-sans.woff2") format("woff2"); }
+  body { margin: 0; min-height: 100vh; background: #FBFAF4; color: #10231A; font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; font-feature-settings: "ss01", "cv11"; -webkit-tap-highlight-color: transparent; }
+  main { position: relative; min-height: 100vh; overflow: hidden; padding: 80px 16px; }
+
+  /* Ambient Background Glows */
+  .glow-left, .glow-right { position: absolute; pointer-events: none; border-radius: 9999px; filter: blur(48px); }
+  .glow-left { top: 40px; left: -128px; height: 320px; width: 320px; background: rgba(174, 217, 189, .6); }
+  .glow-right { top: 160px; right: -96px; height: 288px; width: 288px; background: rgba(255, 231, 204, .7); }
+
+  .content { position: relative; z-index: 10; display: flex; width: 100%; max-width: 1152px; flex-direction: column; align-items: center; margin: 0 auto; text-align: center; }
+
+  /* Logo */
+  .logo-link { display: inline-block; text-decoration: none; transition: transform 0.2s ease; }
+  .logo-link:hover { transform: scale(1.05); }
+  .logo { display: inline-flex; align-items: center; gap: 8px; }
+  .logo-mark { position: relative; height: 36px; width: 32px; flex: none; }
+  .logo-mark img { height: 100%; width: 100%; object-fit: contain; }
+  .wordmark { line-height: 1; }
+  .wordmark span { font-size: 19px; font-weight: 800; letter-spacing: -.025em; }
+  .wordmark .nourish { color: #0A4D27; }
+  .wordmark .go { color: #F28C28; }
+
+  /* Typography Scales */
+  .status { margin: 40px 0 0; color: #0A4D27; font-size: 12px; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; }
+  h1 { margin: 16px 0 0; color: #10231A; font-size: 3rem; font-weight: 800; letter-spacing: -.025em; line-height: 1.1; }
+  .description { max-width: 576px; margin: 24px auto 0; color: #737373; font-size: 16px; line-height: 1.625; }
+
+  /* Responsive Typography (Matches Tailwind 5xl -> 6xl -> 7xl) */
+  @media (min-width: 640px) { h1 { font-size: 3.75rem; } .description { font-size: 18px; } }
+  @media (min-width: 1024px) { h1 { font-size: 4.5rem; } }
+
+  /* Highlight SVG */
+  .highlight { position: relative; display: inline-block; margin: 0 12px; }
+  .highlight svg { position: absolute; bottom: -4px; left: 0; width: 100%; }
+  .highlight path { fill: none; stroke: #F28C28; stroke-width: 7; stroke-linecap: round; }
+
+  /* Actions & Buttons */
+  .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; margin-top: 40px; width: 100%; }
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #d6d3d1; border-radius: 9999px; background: #fff; padding: 14px 28px; color: #10231A; font-size: 14px; font-weight: 800; text-decoration: none; transition: all .2s ease; }
+  .button:hover { border-color: #10231A; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+  .button-primary { border-color: #0B5E2E; background: #0B5E2E; color: #fff; }
+  .button-primary:hover { background: #0A4D27; border-color: #0A4D27; }
+  .button svg { height: 16px; width: 16px; }
+
+  @media (max-width: 639px) { .actions { flex-direction: column; } .button { width: min(100%, 280px); } }
+`;
+
+function buildHealthPageHtml(ready: boolean) {
   const status = ready ? "200 · all systems ready" : "503 · service unavailable";
   const title = ready
     ? `Everything’s <span class="highlight">ready<svg viewBox="0 0 160 14" aria-hidden="true"><path d="M4 10 C 50 2, 110 2, 156 8"></path></svg></span>.`
@@ -22,53 +71,25 @@ function healthPage(ready: boolean) {
     <title>${ready ? "Service ready" : "Service unavailable"} — NourishGo</title>
     <link rel="icon" type="image/png" href="/images/favicon.png" />
     <link rel="apple-touch-icon" href="/images/favicon.png" />
-    <style>
-      * { box-sizing: border-box; }
-      @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("/fonts/plus-jakarta-sans.woff2") format("woff2"); }
-      body { margin: 0; min-height: 100vh; background: #FBFAF4; color: #10231A; font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; font-feature-settings: "ss01", "cv11"; -webkit-tap-highlight-color: transparent; }
-      main { position: relative; min-height: 100vh; overflow: hidden; background: #FBFAF4; padding: 80px 16px; }
-      .glow-left, .glow-right { position: absolute; pointer-events: none; border-radius: 9999px; filter: blur(48px); }
-      .glow-left { top: 40px; left: -128px; height: 320px; width: 320px; background: rgba(174, 217, 189, .6); }
-      .glow-right { top: 160px; right: -96px; height: 288px; width: 288px; background: rgba(255, 231, 204, .7); }
-      .content { position: relative; z-index: 1; display: flex; width: 100%; max-width: 1152px; flex-direction: column; align-items: center; margin: 0 auto; text-align: center; }
-      .logo-link { display: inline-block; text-decoration: none; }
-      .logo { display: inline-flex; align-items: center; gap: 8px; }
-      .logo-mark { position: relative; height: 36px; width: 32px; flex: none; }
-      .logo-mark img { height: 100%; width: 100%; object-fit: contain; }
-      .wordmark { line-height: 1; }
-      .wordmark span { font-size: 19px; font-weight: 800; letter-spacing: -.025em; }
-      .wordmark .nourish { color: #0A4D27; }
-      .wordmark .go { color: #F28C28; }
-      .status { margin: 40px 0 0; color: #0A4D27; font-size: 12px; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; }
-      h1 { margin: 16px 0 0; color: #10231A; font-size: 60px; font-weight: 800; letter-spacing: -.025em; line-height: 1; }
-      .highlight { position: relative; display: inline-block; margin: 0 12px; }
-      .highlight svg { position: absolute; bottom: -4px; left: 0; width: 100%; }
-      .highlight path { fill: none; stroke: #F28C28; stroke-width: 7; stroke-linecap: round; }
-      .description { max-width: 448px; margin: 20px auto 0; color: #737373; font-size: 15px; line-height: 1.625; }
-      .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 36px; }
-      .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #d6d3d1; border-radius: 9999px; background: #fff; padding: 12px 24px; color: #10231A; font-size: 14px; font-weight: 800; line-height: 20px; text-decoration: none; transition: border-color .15s ease; }
-      .button:hover { border-color: #10231A; }
-      .button-primary { border-color: #0B5E2E; background: #0B5E2E; color: #fff; }
-      .button-primary:hover { background: #0A4D27; }
-      .button svg { height: 16px; width: 16px; }
-      @media (min-width: 640px) { h1 { font-size: 72px; } }
-      @media (max-width: 639px) { .actions { flex-direction: column; } .button { width: min(100%, 280px); } }
-    </style>
+    <style>${GLOBAL_STYLES}</style>
   </head>
   <body>
     <main>
       <div class="glow-left" aria-hidden="true"></div>
       <div class="glow-right" aria-hidden="true"></div>
-      <div class="content">
+
+      <section class="content">
         <a class="logo-link" href="/" aria-label="Home">
           <span class="logo">
             <span class="logo-mark"><img src="/images/logo.jpg" alt="NourishGo logo" /></span>
             <span class="wordmark"><span class="nourish">nourish</span><span class="go">go</span></span>
           </span>
         </a>
+
         <p class="status" role="status">${status}</p>
         <h1>${title}</h1>
         <p class="description">${description}</p>
+
         <div class="actions">
           <a class="button button-primary" href="/health">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"></path><path d="M4 17v-5h5"></path><path d="M5.6 9A7 7 0 0 1 17 6l3 6"></path><path d="M18.4 15A7 7 0 0 1 7 18l-3-6"></path></svg>
@@ -79,7 +100,7 @@ function healthPage(ready: boolean) {
             Back to home
           </a>
         </div>
-      </div>
+      </section>
     </main>
   </body>
 </html>`;
@@ -94,7 +115,7 @@ export async function GET() {
     ready = false;
   }
 
-  return new Response(healthPage(ready), {
+  return new Response(buildHealthPageHtml(ready), {
     status: ready ? 200 : 503,
     headers: {
       "Content-Type": "text/html; charset=utf-8",

@@ -8,11 +8,15 @@ export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   if (process.env.NEXT_PHASE === "phase-production-build") return;
 
+  const { logger } = await import("./shared/logger");
+  logger.info("Node.js server instrumentation started", { inlineWorker: process.env.INLINE_WORKER === "true" });
   const { systemService } = await import("./modules/system");
   await systemService.runStartupTasks();
 
   if (process.env.INLINE_WORKER === "true") {
     const { startExpiryWorker } = await import("./workers/reservation-expiry.worker");
     startExpiryWorker();
+  } else {
+    logger.info("Inline reservation worker skipped", { reason: "INLINE_WORKER=false" });
   }
 }

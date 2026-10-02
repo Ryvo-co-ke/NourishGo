@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ToastProvider } from "@/components/ui/toast-provider";
 import { BRAND } from "@/shared/constants/branding";
@@ -9,9 +9,9 @@ import { THEME, themeToCssVariables } from "@/shared/constants/theme";
 import { absoluteUrl, SITE_URL } from "@/shared/seo/site";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+const jakarta = localFont({
+  src: "../../public/fonts/plus-jakarta-sans.woff2",
+  weight: "400 800",
   variable: "--font-jakarta",
   display: "swap",
   preload: true,

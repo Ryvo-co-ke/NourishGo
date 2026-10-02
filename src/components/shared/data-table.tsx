@@ -15,7 +15,7 @@ export function DataTable<T>({
   rowKey,
   emptyTitle = "Nothing here yet",
   emptyDescription,
-  plainEmpty = false,
+  plainEmpty = true,
 }: {
   rows: T[];
   columns: Column<T>[];
