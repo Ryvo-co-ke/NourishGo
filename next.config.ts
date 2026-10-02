@@ -7,11 +7,11 @@ const productionHttps =
 const csp = [
   "default-src 'self'",
   // Next.js currently emits inline bootstrapping scripts. `unsafe-eval` is development only.
-  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://images.unsplash.com https://res.cloudinary.com",
+  "img-src 'self' data: blob: https://images.unsplash.com https://res.cloudinary.com https://www.google-analytics.com https://region1.google-analytics.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.cloudinary.com https://res.cloudinary.com https://api.paystack.co",
+  "connect-src 'self' https://api.cloudinary.com https://res.cloudinary.com https://api.paystack.co https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com",
   "frame-src 'self' https://checkout.paystack.com",
   "media-src 'self' https://res.cloudinary.com",
   "worker-src 'self' blob:",

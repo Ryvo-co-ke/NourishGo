@@ -14,6 +14,11 @@ const schema = z.object({
   APP_NAME: z.string().default("NourishGo"),
   APP_URL: z.string().default("http://localhost:3000"),
   APP_DOMAIN: z.string().default("localhost"),
+  GOOGLE_ANALYTICS_ID: z
+    .string()
+    .trim()
+    .regex(/^(?:|G-[A-Z0-9]+)$/i, "GOOGLE_ANALYTICS_ID must be a Google Analytics 4 Measurement ID such as G-XXXXXXXXXX.")
+    .default(""),
   GOOGLE_SITE_VERIFICATION: z.string().default(""),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
 

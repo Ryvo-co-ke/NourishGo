@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
+import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { ToastProvider } from "@/components/ui/toast-provider";
 import { BRAND } from "@/shared/constants/branding";
 import { ASSETS } from "@/shared/constants/assets";
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <style dangerouslySetInnerHTML={{ __html: themeToCssVariables() }} />
       </head>
       <body className="min-h-screen bg-white font-sans text-ink antialiased">
+        <GoogleAnalytics />
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

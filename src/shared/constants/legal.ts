@@ -128,7 +128,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocument["slug"], LegalDocument> = {
           "Vendor details: business name, type, address, contact number and licence or food-handler reference.",
           "Transaction data: reservations, pickup codes, payment references, amounts and status.",
           "Content you provide: listing text and photographs, and reports you submit about listings.",
-          "Technical data: IP address and basic request information used for security and rate limiting.",
+          "Technical data: IP address and basic request information used for security and rate limiting. If Google Analytics is enabled, usage and device data used to measure visits and page activity.",
         ],
         paragraphs: ["We never store your full card details or M-Pesa PIN. Payments are handled by our payment provider."],
       },
@@ -138,7 +138,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocument["slug"], LegalDocument> = {
           "To provide the service — performance of our contract with you: accounts, reservations, pickups and payouts.",
           "To keep people safe — legitimate interest and legal obligation: vendor verification, moderation, fraud prevention and audit records.",
           "To communicate — performance of contract: reservation confirmations, pickup receipts and account emails.",
-          "To improve the service — legitimate interest: anonymous, aggregated usage and impact statistics.",
+          "To understand site usage and improve the service — when configured, Google Analytics measures visits and page activity.",
         ],
         paragraphs: ["We do not sell your personal data, and we do not send marketing email without your consent."],
       },
@@ -149,6 +149,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocument["slug"], LegalDocument> = {
           "Paystack: to process payments securely.",
           "Cloudinary: to host listing images uploaded by vendors.",
           "Our email provider: to deliver transactional messages.",
+          "Google: to provide Google Analytics usage measurement when it is enabled.",
           "Authorities: where we are legally required to disclose information.",
         ],
       },
@@ -183,22 +184,23 @@ export const LEGAL_DOCUMENTS: Record<LegalDocument["slug"], LegalDocument> = {
     slug: "cookies",
     title: "Cookie Policy",
     eyebrow: "Cookies",
-    summary: `${BRAND.name} uses a small number of cookies, and only the ones the service genuinely needs.`,
+    summary: `${BRAND.name} uses essential session cookies and, when configured, Google Analytics cookies to understand how the service is used.`,
     updated: UPDATED,
     sections: [
       {
         heading: "What we use",
         bullets: [
           "Session cookie — keeps you signed in after you log in. Strictly necessary, expires after seven days or when you log out.",
+          "Google Analytics cookies — when analytics is enabled, Google Analytics 4 may use cookies such as _ga to distinguish browsers and measure site visits.",
         ],
         paragraphs: [
-          "We do not use advertising cookies, and we do not run third-party tracking or profiling scripts on the marketplace.",
+          "We do not use advertising cookies or profiling scripts. Google Analytics is used for site-usage measurement only when a Measurement ID is configured.",
         ],
       },
       {
         heading: "Managing cookies",
         paragraphs: [
-          "You can clear or block cookies in your browser settings. Blocking the session cookie means you will not be able to stay signed in, reserve food or use the vendor and admin dashboards.",
+          "You can clear or block cookies in your browser settings. Blocking the session cookie means you will not be able to stay signed in, reserve food or use the vendor and admin dashboards. Blocking analytics cookies prevents Google Analytics from recognizing returning browsers.",
           CONTACT,
         ],
       },

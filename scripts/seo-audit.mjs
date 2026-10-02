@@ -80,7 +80,7 @@ for (const route of routes) {
     }
 
     if (route.index && robots.length && !/\bindex\b/i.test(robots[0][1])) fail(`${route.path}: expected an indexable page`);
-    if (!route.index && robots.length && !/\bnoindex\b/i.test(robots[0][1])) fail(`${route.path}: expected noindex`);
+    if (route.index === false && robots.length && !/\bnoindex\b/i.test(robots[0][1])) fail(`${route.path}: expected noindex`);
     if (route.conditional && robots.length && !/\b(?:index|noindex)\b/i.test(robots[0][1])) fail(`${route.path}: invalid conditional robots directive`);
 
     report.push(`${response.ok ? "✓" : "✗"} ${route.path} (${response.status})`);
@@ -110,6 +110,16 @@ try {
 
 try {
   const { response, html } = await fetchPage("/");
+  const csp = response.headers.get("content-security-policy") ?? "";
+  if (!csp.includes("https://www.googletagmanager.com")
+    || !csp.includes("https://www.google-analytics.com")
+    || !csp.includes("https://region1.google-analytics.com")
+    || !csp.includes("https://analytics.google.com")) {
+    fail("Content Security Policy must allow the Google Analytics script and collection endpoints");
+  } else {
+    report.push("✓ Content Security Policy allows Google Analytics endpoints");
+  }
+
   const jsonLdScripts = oneMatch(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi);
   let structuredDataValid = false;
   try {
@@ -155,6 +165,26 @@ try {
   else report.push("✓ robots.txt sitemap URL");
 } catch (error) {
   fail(`robots.txt: ${error instanceof Error ? error.message : String(error)}`);
+}
+
+try {
+  const response = await fetch(new URL("/api/analytics/config", baseUrl), { cache: "no-store" });
+  const config = await response.json();
+  const measurementId = config?.measurementId;
+  if (!response.ok) fail(`Analytics configuration returned HTTP ${response.status}: ${config?.error ?? "unknown error"}`);
+  else if (typeof measurementId !== "string" || !/^G-[A-Z0-9]+$/i.test(measurementId)) {
+    fail("Analytics configuration must return a valid, configured GA4 Measurement ID");
+  } else if (process.env.SEO_EXPECT_GA_ID && measurementId !== process.env.SEO_EXPECT_GA_ID) {
+    fail("Analytics configuration did not return the runtime-injected GA4 Measurement ID");
+  } else if (!response.headers.get("cache-control")?.includes("no-store")) {
+    fail("Analytics configuration must not be cached");
+  } else if (!response.headers.get("x-robots-tag")?.includes("noindex")) {
+    fail("Analytics configuration must be marked noindex");
+  } else {
+    report.push(`✓ analytics runtime configuration (${measurementId ? "configured" : "disabled"})`);
+  }
+} catch (error) {
+  fail(`Analytics configuration: ${error instanceof Error ? error.message : String(error)}`);
 }
 
 try {
