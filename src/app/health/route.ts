@@ -20,6 +20,8 @@ function healthPage(ready: boolean) {
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#FBFAF4" />
     <title>${ready ? "Service ready" : "Service unavailable"} — NourishGo</title>
+    <link rel="icon" type="image/png" href="/images/favicon.png" />
+    <link rel="apple-touch-icon" href="/images/favicon.png" />
     <style>
       * { box-sizing: border-box; }
       @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("/fonts/plus-jakarta-sans.woff2") format("woff2"); }
