@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { cache } from "react";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SearchBar } from "@/components/home/search-bar";
 import { FoodCard } from "@/components/food/food-card";
@@ -13,23 +14,23 @@ import { pageMetadata, SITE_URL } from "@/shared/seo/site";
 
 export const dynamic = "force-dynamic";
 
+const exploreListings = cache((
+  q?: SearchParams["q"],
+  category?: SearchParams["category"],
+  maxPrice?: SearchParams["maxPrice"],
+  dietary?: SearchParams["dietary"],
+  sort?: SearchParams["sort"],
+) => listingQueries.explore({ q, category, maxPrice, dietary, sort }));
+
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
   const params = searchParamsSchema.parse(await searchParams);
-  const onlyCategory = Boolean(params.category) && !params.q && !params.maxPrice && !params.dietary && !params.sort;
-  const hasCrawlTrap = Boolean(params.q || params.maxPrice || params.dietary || params.sort);
-  const title = params.category
-    ? `${FOOD_CATEGORY_META[params.category].label} near you`
-    : params.q
-      ? `Search results for “${params.q}”`
-      : "Explore surplus food";
-  const description = params.category
-    ? `Rescue discounted ${FOOD_CATEGORY_META[params.category].label.toLowerCase()} from verified vendors across Nairobi and Kenya.`
-    : "Browse surplus meals, bread, produce and groceries from verified Kenyan vendors at up to 70% off.";
+  const hasFilters = Boolean(params.q || params.category || params.maxPrice || params.dietary || params.sort);
+  const listings = hasFilters ? [] : await exploreListings(params.q, params.category, params.maxPrice, params.dietary, params.sort);
   return pageMetadata({
-    title,
-    description,
-    path: onlyCategory ? `${ROUTES.explore}?category=${params.category}` : ROUTES.explore,
-    noIndex: hasCrawlTrap,
+    title: "Find Surplus Food Near You in Nairobi",
+    description: "Discover discounted meals, bakery items, fresh produce and more near you. Reserve quality surplus food in seconds and collect it before it goes to waste.",
+    path: ROUTES.explore,
+    noIndex: hasFilters || listings.length === 0,
   });
 }
 
@@ -57,28 +58,36 @@ const chip = (active: boolean) =>
 export default async function ExplorePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = searchParamsSchema.parse(await searchParams);
   const user = await authService.currentUser();
-  const [listings, favorites] = await Promise.all([listingQueries.explore(params), listingQueries.favoriteSet(user?.id)]);
-  const itemListSchema = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: params.category ? FOOD_CATEGORY_META[params.category].label : "Available surplus food",
-    numberOfItems: listings.length,
-    itemListElement: listings.map((listing, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      url: `${SITE_URL}${ROUTES.food(listing.slug)}`,
-      name: listing.title,
-    })),
-  };
+  const [listings, favorites] = await Promise.all([
+    exploreListings(params.q, params.category, params.maxPrice, params.dietary, params.sort),
+    listingQueries.favoriteSet(user?.id),
+  ]);
+  const itemListSchema = listings.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "Available surplus food in Nairobi",
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: listings.length,
+          itemListElement: listings.map((listing, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: `${SITE_URL}${ROUTES.food(listing.slug)}`,
+            name: listing.title,
+          })),
+        },
+      }
+    : null;
 
   return (
     <main className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8">
-      <JsonLd data={itemListSchema} />
+      {itemListSchema && <JsonLd data={itemListSchema} />}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-accent-600">Explore</p>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">
-            {params.category ? FOOD_CATEGORY_META[params.category].label : params.q ? `Results for “${params.q}”` : "All surplus food near you"}
+            {params.category ? FOOD_CATEGORY_META[params.category].label : params.q ? `Results for “${params.q}”` : "Find surplus food near you."}
           </h1>
           <p className="mt-1 text-sm text-stone-500">{listings.length} rescue{listings.length === 1 ? "" : "s"} available right now</p>
         </div>

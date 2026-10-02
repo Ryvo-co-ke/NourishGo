@@ -33,6 +33,7 @@ npm run dev                        # boot tasks run automatically (env-gated)
 | `npx tsx scripts/seed.ts` | Seed demo data (only if `SEED_ENABLED=true`) |
 | `npx tsx scripts/bootstrap-super-admin.ts` | Create/repair super admin (only if `BOOTSTRAP_SUPER_ADMIN=true`) |
 | `npx tsx scripts/worker.ts` | Background worker (reservation expiry) |
+| `npm run audit:seo` | Audit rendered SEO metadata, routes, robots, sitemap, social image and 404 response |
 
 ## Demo accounts (after seeding)
 

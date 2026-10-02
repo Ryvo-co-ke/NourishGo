@@ -5,6 +5,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "audit:seo": "node scripts/seo-audit.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },

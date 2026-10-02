@@ -9,8 +9,8 @@ import { pageMetadata } from "@/shared/seo/site";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMetadata({
-  title: "Our food rescue impact",
-  description: "See the food rescued, waste avoided and savings created by NourishGo across Kenya.",
+  title: "Food Rescue Impact in Kenya",
+  description: "See what NourishGo is helping save: food rescued, money saved and waste prevented. Our impact figures are based on collected orders, not listings that were never picked up.",
   path: ROUTES.impact,
 });
 

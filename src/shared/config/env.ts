@@ -14,6 +14,7 @@ const schema = z.object({
   APP_NAME: z.string().default("NourishGo"),
   APP_URL: z.string().default("http://localhost:3000"),
   APP_DOMAIN: z.string().default("localhost"),
+  GOOGLE_SITE_VERIFICATION: z.string().default(""),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
 
   AUTH_SECRET: z.string().min(32).default(EPHEMERAL_AUTH_SECRET),

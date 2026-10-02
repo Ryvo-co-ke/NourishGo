@@ -7,9 +7,10 @@ import { ROUTES } from "@/shared/constants/endpoints";
 import { pageMetadata } from "@/shared/seo/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Contact NourishGo",
-  description: "Get in touch with NourishGo for order support, vendor enquiries, food safety or privacy requests.",
+  title: "Contact NourishGo | Food Rescue in Kenya",
+  description: "Contact NourishGo for customer support, vendor enquiries, partnerships or food-safety questions. We are based in Nairobi, Kenya.",
   path: ROUTES.contact,
+  absoluteTitle: true,
 });
 
 const CONTACTS = [
@@ -37,7 +38,7 @@ export default function ContactPage() {
   return (
     <main className="mx-auto max-w-[1400px] space-y-20 px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
       <section className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:items-start lg:gap-16">
-        <h1 className="text-4xl font-semibold tracking-tight text-ink sm:text-5xl">Contact</h1>
+        <h1 className="text-4xl font-semibold tracking-tight text-ink sm:text-5xl">Contact NourishGo</h1>
         <p className="max-w-3xl text-base leading-7 text-stone-700 sm:text-lg sm:leading-8">
           For general enquiries, order support, partnerships or information about {BRAND.name}, get in touch with our team at{" "}
           <a

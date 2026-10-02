@@ -3,7 +3,7 @@ export const ASSETS = {
   logo: "/images/logo.jpg",
   logoMark: "/images/favicon.png",
   favicon: "/images/favicon.png",
-  ogImage: "/images/og-nourishgo.jpg",
+  ogImage: "/images/og-image.png",
   aboutHero: "/images/about-hero.jpg",
   aboutTeam: "/images/team-food-rescue.jpg",
   heroImages: [

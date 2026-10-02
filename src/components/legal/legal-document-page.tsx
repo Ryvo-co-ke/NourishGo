@@ -9,10 +9,15 @@ type LegalSlug = LegalDocument["slug"];
 
 export function legalDocumentMetadata(slug: LegalSlug): Metadata {
   const document = LEGAL_DOCUMENTS[slug];
+  const foodSafety = slug === "food-safety";
   return pageMetadata({
-    title: document.title,
-    description: document.summary,
+    title: foodSafety ? "Food Safety Standards | NourishGo Kenya" : document.title,
+    description: foodSafety
+      ? "See the food-safety standards NourishGo vendors must follow, from valid approvals and safe storage to pickup windows, allergen information and customer reporting."
+      : document.summary,
     path: ROUTES.legal(slug),
+    noIndex: !foodSafety,
+    absoluteTitle: foodSafety,
   });
 }
 

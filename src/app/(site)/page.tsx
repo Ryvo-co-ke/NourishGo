@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Recycle } from "lucide-react";
+import { JsonLd } from "@/components/seo/json-ld";
 import { SearchBar } from "@/components/home/search-bar";
 import { CategoryRow } from "@/components/home/category-row";
 import { FoodCard } from "@/components/food/food-card";
@@ -12,7 +13,7 @@ import { BRAND } from "@/shared/constants/branding";
 import { FOOD_CATEGORY_META, type FoodCategory } from "@/shared/constants/food";
 import { ROUTES } from "@/shared/constants/endpoints";
 import { formatNumber } from "@/shared/utils";
-import { pageMetadata } from "@/shared/seo/site";
+import { absoluteUrl, pageMetadata, SITE_URL } from "@/shared/seo/site";
 import { logger } from "@/shared/logger";
 import { db } from "@/db";
 import { sql } from "drizzle-orm";
@@ -20,11 +21,43 @@ import { sql } from "drizzle-orm";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Rescue surplus food across Kenya",
-  description: BRAND.description,
+  title: "Rescue Surplus Food in Nairobi",
+  description: "Find quality surplus meals, bakery items and fresh produce near you in Nairobi — up to 70% off. Reserve in seconds, collect nearby, and keep good food from going to waste.",
   path: "/",
-  imageAlt: "A spread of rescued Kenyan food available on NourishGo",
+  imageAlt: "NourishGo logo with its Turning Surplus Into Sustenance tagline",
 });
+
+const organizationSchema = {
+  "@type": "Organization",
+  "@id": `${SITE_URL}/#organization`,
+  name: BRAND.name,
+  url: SITE_URL,
+  logo: absoluteUrl("/images/logo.jpg"),
+  description: BRAND.description,
+  contactPoint: {
+    "@type": "ContactPoint",
+    email: BRAND.supportEmail,
+    contactType: "customer support",
+    areaServed: "KE",
+    availableLanguage: "English",
+  },
+  areaServed: { "@type": "City", name: "Nairobi" },
+};
+
+const websiteSchema = {
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
+  url: SITE_URL,
+  name: "NourishGo",
+  description: "Find surplus meals, bakery items and fresh produce from local food businesses.",
+  publisher: { "@id": `${SITE_URL}/#organization` },
+  inLanguage: "en-KE",
+  potentialAction: {
+    "@type": "SearchAction",
+    target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/explore?q={search_term_string}` },
+    "query-input": "required name=search_term_string",
+  },
+};
 
 const QUICK_CATEGORIES: FoodCategory[] = ["prepared_meal", "baked_good", "raw_vegetable", "fresh_fruit", "dairy", "beverage"];
 
@@ -82,6 +115,7 @@ export default async function HomePage() {
   const hasListings = sections.some((section) => section.data.length > 0);
   return (
     <main>
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": [organizationSchema, websiteSchema] }} />
       <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-cream to-white">
         <div className="pointer-events-none absolute -left-32 top-10 h-96 w-96 rounded-full bg-brand-200/50 blur-3xl" aria-hidden />
         <div className="pointer-events-none absolute -right-24 top-40 h-80 w-80 rounded-full bg-accent-100/70 blur-3xl" aria-hidden />

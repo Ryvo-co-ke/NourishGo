@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
-import { JsonLd } from "@/components/seo/json-ld";
 import { ToastProvider } from "@/components/ui/toast-provider";
 import { BRAND } from "@/shared/constants/branding";
 import { ASSETS } from "@/shared/constants/assets";
@@ -19,83 +18,45 @@ const jakarta = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${BRAND.name} — ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
-  description: BRAND.description,
+  title: { default: "Good food deserves a second chance", template: `%s | ${BRAND.name}` },
+  description: "Find quality surplus meals, bakery items and fresh produce near you in Nairobi for less. Reserve food from local businesses and collect it before it goes to waste.",
   applicationName: BRAND.name,
   category: "food and drink",
   creator: BRAND.name,
   publisher: BRAND.name,
-  keywords: [
-    "surplus food Kenya",
-    "discount food Nairobi",
-    "food rescue Kenya",
-    "cheap meals Nairobi",
-    "reduce food waste",
-    "restaurant surplus",
-    "bakery deals Kenya",
-  ],
   authors: [{ name: BRAND.name, url: SITE_URL }],
-  icons: { icon: ASSETS.favicon, shortcut: ASSETS.favicon, apple: ASSETS.favicon },
+  icons: { icon: "/icon.svg", shortcut: ASSETS.favicon, apple: ASSETS.favicon },
   manifest: "/manifest.webmanifest",
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
   robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+    googleBot: { "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
   openGraph: {
-    title: BRAND.name,
-    description: BRAND.description,
+    title: "Good food deserves a second chance",
+    description: "Find quality surplus meals, bakery items and fresh produce near you in Nairobi for less. Reserve food from local businesses and collect it before it goes to waste.",
     url: SITE_URL,
     siteName: BRAND.name,
-    images: [{ url: absoluteUrl(ASSETS.ogImage), width: 1200, height: 630, alt: `${BRAND.name} surplus food marketplace` }],
+    images: [{ url: absoluteUrl(ASSETS.ogImage), secureUrl: absoluteUrl(ASSETS.ogImage), type: "image/png", width: 2000, height: 2000, alt: "NourishGo logo with its Turning Surplus Into Sustenance tagline" }],
     type: "website",
     locale: "en_KE",
   },
   twitter: {
     card: "summary_large_image",
-    title: BRAND.name,
-    description: BRAND.description,
-    images: [absoluteUrl(ASSETS.ogImage)],
+    title: "Good food deserves a second chance",
+    description: "Find quality surplus meals, bakery items and fresh produce near you in Nairobi for less. Reserve food from local businesses and collect it before it goes to waste.",
+    images: [{ url: absoluteUrl(ASSETS.ogImage), alt: "NourishGo logo with its Turning Surplus Into Sustenance tagline" }],
   },
 };
 
 export const viewport: Viewport = { themeColor: THEME.colors.brand[600], colorScheme: "light" };
-
-const organizationSchema = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "@id": `${SITE_URL}/#organization`,
-  name: BRAND.name,
-  url: SITE_URL,
-  logo: absoluteUrl(ASSETS.logo),
-  email: BRAND.supportEmail,
-  description: BRAND.description,
-  address: { "@type": "PostalAddress", addressLocality: "Nairobi", addressCountry: "KE" },
-  areaServed: { "@type": "Country", name: "Kenya" },
-};
-
-const websiteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "@id": `${SITE_URL}/#website`,
-  url: SITE_URL,
-  name: BRAND.name,
-  description: BRAND.description,
-  publisher: { "@id": `${SITE_URL}/#organization` },
-  inLanguage: "en-KE",
-  potentialAction: {
-    "@type": "SearchAction",
-    target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/explore?q={search_term_string}` },
-    "query-input": "required name=search_term_string",
-  },
-};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-KE" className={jakarta.variable}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeToCssVariables() }} />
-        <JsonLd data={[organizationSchema, websiteSchema]} />
       </head>
       <body className="min-h-screen bg-white font-sans text-ink antialiased">
         <ToastProvider>{children}</ToastProvider>

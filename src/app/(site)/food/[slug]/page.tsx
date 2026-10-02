@@ -13,7 +13,7 @@ import { authService } from "@/modules/auth";
 import { listingQueries } from "@/modules/listing";
 import { BUSINESS_TYPE_LABEL, FOOD_CATEGORY_META } from "@/shared/constants/food";
 import { ROUTES } from "@/shared/constants/endpoints";
-import { formatDateTime, formatTime, timeLeftLabel } from "@/shared/utils";
+import { formatDateTime, formatMoney, formatTime, timeLeftLabel } from "@/shared/utils";
 import { absoluteUrl, pageMetadata, SITE_URL } from "@/shared/seo/site";
 
 export const dynamic = "force-dynamic";
@@ -23,20 +23,23 @@ type Params = Promise<{ slug: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
   const detail = await listingQueries.detail(slug);
-  if (!detail || detail.status === "removed") return { title: "Listing not found", robots: { index: false } };
+  if (!detail || detail.status === "removed" || detail.status === "paused" || detail.vendor.status !== "approved") {
+    return { title: "Food listing not found", robots: { index: false, follow: true } };
+  }
   return pageMetadata({
-    title: `${detail.title} · ${detail.vendor.businessName}`,
-    description: detail.description || `Rescue ${detail.title} from ${detail.vendor.businessName} in ${detail.vendor.neighborhood}.`,
+    title: `${detail.title} from ${detail.vendor.businessName}`,
+    description: `Rescue ${detail.title} from ${detail.vendor.businessName} in ${detail.vendor.neighborhood} for ${formatMoney(detail.rescuePriceCents)}. Collect ${formatTime(detail.pickupStart)}–${formatTime(detail.pickupEnd)}, while available.`,
     path: ROUTES.food(detail.slug),
     image: detail.images[0]?.url,
     imageAlt: detail.images[0]?.altText || detail.title,
+    noIndex: !detail.isReservable,
   });
 }
 
 export default async function FoodDetailPage({ params }: { params: Params }) {
   const { slug } = await params;
   const detail = await listingQueries.detail(slug);
-  if (!detail || detail.status === "removed") notFound();
+  if (!detail || detail.status === "removed" || detail.status === "paused" || detail.vendor.status !== "approved") notFound();
 
   const user = await authService.currentUser();
   const [similar, favorites] = await Promise.all([
@@ -50,53 +53,24 @@ export default async function FoodDetailPage({ params }: { params: Params }) {
     "@type": "Product",
     "@id": `${canonical}#product`,
     name: detail.title,
-    description: detail.description,
+    description: detail.description || `Surplus ${category.label.toLowerCase()} available for collection from ${detail.vendor.businessName}.`,
     image: detail.images.map((image) => absoluteUrl(image.url)),
     category: category.label,
-    sku: detail.id,
-    brand: { "@type": "Brand", name: detail.vendor.businessName },
     offers: {
       "@type": "Offer",
       url: canonical,
       priceCurrency: "KES",
       price: (detail.rescuePriceCents / 100).toFixed(2),
-      availability: detail.isReservable ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      availability: "https://schema.org/InStock",
       validThrough: detail.pickupEnd,
       itemCondition: "https://schema.org/NewCondition",
-      seller: { "@id": `${canonical}#vendor` },
+      seller: { "@type": "Organization", name: detail.vendor.businessName },
     },
-  };
-  const vendorSchema = {
-    "@context": "https://schema.org",
-    "@type": "FoodEstablishment",
-    "@id": `${canonical}#vendor`,
-    name: detail.vendor.businessName,
-    description: detail.vendor.description,
-    telephone: detail.vendor.phone,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: detail.vendor.address,
-      addressLocality: detail.vendor.neighborhood,
-      addressRegion: detail.vendor.city,
-      addressCountry: "KE",
-    },
-    ...(detail.vendor.rating > 0 && detail.vendor.ratingCount > 0
-      ? { aggregateRating: { "@type": "AggregateRating", ratingValue: detail.vendor.rating, reviewCount: detail.vendor.ratingCount } }
-      : {}),
-  };
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-      { "@type": "ListItem", position: 2, name: "Explore food", item: `${SITE_URL}${ROUTES.explore}` },
-      { "@type": "ListItem", position: 3, name: detail.title, item: canonical },
-    ],
   };
 
   return (
     <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
-      <JsonLd data={[productSchema, vendorSchema, breadcrumbSchema]} />
+      {detail.isReservable && <JsonLd data={productSchema} />}
       <Link href={ROUTES.explore} className="inline-flex items-center gap-1.5 text-sm font-bold text-stone-500 hover:text-brand-700">
         <ArrowLeft className="h-4 w-4" /> Back to explore
       </Link>

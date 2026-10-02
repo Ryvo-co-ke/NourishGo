@@ -11,7 +11,6 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
     links: [
       ["Explore food", ROUTES.explore],
       ["Our impact", ROUTES.impact],
-      ["My reservations", ROUTES.account],
     ],
   },
   {
@@ -20,8 +19,6 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ["About us", ROUTES.about],
       ["Contact", ROUTES.contact],
       ["Become a vendor", ROUTES.becomeVendor],
-      ["Vendor login", ROUTES.vendor.login],
-      ["Admin console", ROUTES.admin.login],
     ],
   },
   {

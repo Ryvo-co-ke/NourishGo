@@ -8,15 +8,12 @@ import { mediaService } from "@/modules/media";
 import { vendorService } from "@/modules/vendor";
 import { ROUTES } from "@/shared/constants/endpoints";
 import { pageMetadata } from "@/shared/seo/site";
-import { ASSETS } from "@/shared/constants/assets";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMetadata({
-  title: "Sell surplus food on NourishGo",
-  description: "Turn end-of-day surplus into revenue. Join NourishGo as a verified restaurant, bakery, hotel, supermarket, farmer or food processor.",
+  title: "Sell Surplus Food in Nairobi",
+  description: "Turn food that might go unsold into revenue. List your surplus, set your rescue price and pickup window, and reach nearby customers through NourishGo.",
   path: ROUTES.becomeVendor,
-  image: ASSETS.logo,
-  imageAlt: "NourishGo logo",
 });
 
 const PARTNER_BENEFITS = [

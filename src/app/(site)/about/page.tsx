@@ -12,11 +12,10 @@ import { pageMetadata } from "@/shared/seo/site";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = pageMetadata({
-  title: `About ${BRAND.name}`,
-  description: `How ${BRAND.name} turns surplus food from Kenyan kitchens, bakeries, shops and farms into affordable meals instead of waste.`,
+  title: "About NourishGo | Giving Surplus Food a Second Life",
+  description: "NourishGo connects food businesses with people looking for good food at better prices — helping surplus reach a table instead of becoming waste. Built in Nairobi, Kenya.",
   path: ROUTES.about,
-  image: ASSETS.aboutTeam,
-  imageAlt: "The NourishGo team sorting rescued produce",
+  absoluteTitle: true,
 });
 
 const VALUES = [
