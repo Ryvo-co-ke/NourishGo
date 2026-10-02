@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Home, Search, UtensilsCrossed, ArrowRight } from "lucide-react";
+import { Home, Search } from "lucide-react";
 
 import { Logo } from "@/components/ui/primitives";
-import { FOOD_CATEGORIES, FOOD_CATEGORY_META } from "@/shared/constants/food";
 import { ROUTES } from "@/shared/constants/endpoints";
 
 export const metadata: Metadata = {
@@ -11,8 +10,6 @@ export const metadata: Metadata = {
   description: "The page you're looking for doesn't exist.",
   robots: { index: false },
 };
-
-const SUGGESTIONS = FOOD_CATEGORIES.slice(0, 4);
 
 export default function NotFound() {
   return (
@@ -60,26 +57,6 @@ export default function NotFound() {
           </Link>
         </div>
 
-        <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {SUGGESTIONS.map((category) => (
-            <Link
-              key={category}
-              href={`${ROUTES.explore}?category=${category}`}
-              className="group flex items-center justify-center gap-2 rounded-full border border-[#e7e5e4] bg-white px-[16px] py-[10px] text-[14px] font-bold text-[#57534e] transition-all hover:border-[#4ade80] hover:text-[#10231A] hover:shadow-sm"
-            >
-              <UtensilsCrossed className="h-4 w-4 text-[#22c55e] transition-transform group-hover:scale-110" />
-              {FOOD_CATEGORY_META[category].label}
-            </Link>
-          ))}
-        </div>
-
-        <Link
-          href={ROUTES.becomeVendor}
-          className="group mt-10 inline-flex items-center gap-1.5 text-[14px] font-bold text-[#a8a29e] transition-colors hover:text-[#10231A]"
-        >
-          or list your own surplus food
-          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-        </Link>
       </section>
     </main>
   );

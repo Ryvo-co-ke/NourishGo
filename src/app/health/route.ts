@@ -1,5 +1,5 @@
-import { db } from "@/db";
-import { sql } from "drizzle-orm";
+import { checkDatabaseConnection } from "@/db/health";
+import { logger } from "@/shared/logger";
 
 export const dynamic = "force-dynamic";
 
@@ -55,7 +55,7 @@ const GLOBAL_STYLES = `
 function buildHealthPageHtml(ready: boolean) {
   const status = ready ? "200 · all systems ready" : "503 · service unavailable";
   const title = ready
-    ? `Everything’s <span class="highlight">ready<svg viewBox="0 0 160 14" aria-hidden="true"><path d="M4 10 C 50 2, 110 2, 156 8"></path></svg></span>.`
+    ? `Everything’s <span class="highlight">crispy<svg viewBox="0 0 160 14" aria-hidden="true"><path d="M4 10 C 50 2, 110 2, 156 8"></path></svg></span>.`
     : `Taking a little <span class="highlight">pause<svg viewBox="0 0 160 14" aria-hidden="true"><path d="M4 10 C 50 2, 110 2, 156 8"></path></svg></span>.`;
   const description = ready
     ? "Everything is running smoothly. Good food is ready to find a home."
@@ -86,9 +86,9 @@ function buildHealthPageHtml(ready: boolean) {
           </span>
         </a>
 
-        <p class="status" role="status">${status}</p>
-        <h1>${title}</h1>
-        <p class="description">${description}</p>
+        <p id="health-status" class="status" role="status">${status}</p>
+        <h1 id="health-title">${title}</h1>
+        <p id="health-description" class="description">${description}</p>
 
         <div class="actions">
           <a class="button button-primary" href="/health">
@@ -102,6 +102,41 @@ function buildHealthPageHtml(ready: boolean) {
         </div>
       </section>
     </main>
+    <script>
+      let databaseReady = ${ready};
+      const statusElement = document.getElementById("health-status");
+      const titleElement = document.getElementById("health-title");
+      const descriptionElement = document.getElementById("health-description");
+
+      async function checkDatabaseStatus() {
+        let nextReady = false;
+        try {
+          const response = await fetch("/api/health", { cache: "no-store" });
+          const result = await response.json();
+          nextReady = response.ok && result.ok === true;
+        } catch {
+          nextReady = false;
+        }
+
+        if (nextReady === databaseReady) return;
+        databaseReady = nextReady;
+
+        const status = nextReady ? "200 · all systems ready" : "503 · service unavailable";
+        const title = nextReady
+          ? 'Everything’s <span class="highlight">crispy<svg viewBox="0 0 160 14" aria-hidden="true"><path d="M4 10 C 50 2, 110 2, 156 8"></path></svg></span>.'
+          : 'Taking a little <span class="highlight">pause<svg viewBox="0 0 160 14" aria-hidden="true"><path d="M4 10 C 50 2, 110 2, 156 8"></path></svg></span>.';
+        statusElement.textContent = status;
+        titleElement.innerHTML = title;
+        descriptionElement.textContent = nextReady
+          ? "Everything is running smoothly. Good food is ready to find a home."
+          : "We can’t reach a service we need right now. Please try again in a little while.";
+        document.title = nextReady ? "Service ready — NourishGo" : "Service unavailable — NourishGo";
+        console[nextReady ? "info" : "warn"]("Health status changed", { database: nextReady ? "reachable" : "unreachable" });
+      }
+
+      checkDatabaseStatus();
+      window.setInterval(checkDatabaseStatus, 15000);
+    </script>
   </body>
 </html>`;
 }
@@ -109,10 +144,12 @@ function buildHealthPageHtml(ready: boolean) {
 export async function GET() {
   let ready = false;
   try {
-    await db.execute(sql`select 1`);
+    await checkDatabaseConnection();
     ready = true;
+    logger.info("Health check completed", { database: "reachable" });
   } catch {
     ready = false;
+    logger.warn("Health check completed", { database: "unreachable" });
   }
 
   return new Response(buildHealthPageHtml(ready), {

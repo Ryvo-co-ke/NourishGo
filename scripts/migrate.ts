@@ -59,17 +59,22 @@ async function main() {
     const pending: { entry: JournalEntry; statements: string[]; hash: string }[] = [];
 
     for (const entry of entries) {
-      const migrationSql = await readFile(`./drizzle/${entry.tag}.sql`, "utf8");
+      const migrationSql = (await readFile(`./drizzle/${entry.tag}.sql`, "utf8")).replace(/\r\n?/g, "\n");
       const hash = createHash("sha256").update(migrationSql).digest("hex");
+      const windowsLineEndingHash = createHash("sha256").update(migrationSql.replace(/\n/g, "\r\n")).digest("hex");
       const recorded = appliedByTimestamp.get(String(entry.when));
 
       if (entry.when <= latestAppliedAt) {
-        if (recorded && recorded.hash !== hash) {
+        if (recorded && recorded.hash !== hash && recorded.hash !== windowsLineEndingHash) {
           throw new Error(`Checksum mismatch for ${entry.tag}. Its SQL differs from the version recorded in the database.`);
         }
         logger.info("Migration already applied", {
           migration: entry.tag,
-          checksum: recorded ? "verified" : "covered-by-later-ledger-entry",
+          checksum: !recorded
+            ? "covered-by-later-ledger-entry"
+            : recorded.hash === hash
+              ? "verified"
+              : "verified-after-line-ending-normalization",
         });
         continue;
       }

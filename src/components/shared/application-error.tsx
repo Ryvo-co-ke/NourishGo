@@ -33,10 +33,10 @@ export function ApplicationError({ error, reset }: ApplicationErrorProps) {
         </p>
 
         <h1 className="mt-4 text-[3rem] font-extrabold leading-[1.1] tracking-[-0.025em] text-[#10231A] sm:text-[3.75rem] lg:text-[4.5rem]">
-          This page ran into
-          <span className="relative mx-3 inline-block">
-            a problem
-            <svg viewBox="0 0 160 14" className="absolute -bottom-1 left-0 w-full" aria-hidden>
+          This page got
+          <span className="relative mx-[12px] inline-block">
+            stuck
+            <svg viewBox="0 0 160 14" className="absolute bottom-[-4px] left-0 w-full" aria-hidden>
               <path d="M4 10 C 50 2, 110 2, 156 8" stroke="#F28C28" strokeWidth="7" fill="none" strokeLinecap="round" />
             </svg>
           </span>
