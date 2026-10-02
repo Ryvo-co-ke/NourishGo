@@ -38,5 +38,5 @@ USER nextjs
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=5 \
   CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
-ENTRYPOINT ["./scripts/docker-entrypoint.sh"]
+ENTRYPOINT ["/bin/sh", "./scripts/docker-entrypoint.sh"]
 CMD ["npm", "start"]
