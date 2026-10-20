@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const publicPages: MetadataRoute.Sitemap = [
     { url: url(ROUTES.home), priority: 1 },
     { url: url(ROUTES.becomeVendor), priority: 0.8 },
+    { url: url(ROUTES.becomeDonor), priority: 0.7 },
     { url: url(ROUTES.about), priority: 0.7 },
     { url: url(ROUTES.contact), priority: 0.5 },
     { url: url(ROUTES.impact), priority: 0.6 },

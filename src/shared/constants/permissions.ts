@@ -29,6 +29,7 @@ export const PERMISSIONS = {
   viewOwnSales: "vendor:view_sales",
   viewAdminDashboard: "admin:dashboard",
   reviewVendors: "vendor:review",
+  reviewDonors: "donor:review",
   moderateListings: "listing:moderate",
   viewReservations: "reservation:view_all",
   viewPayments: "payment:view_all",
@@ -49,7 +50,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
 
 export const ADMIN_ROLE_PERMISSIONS: Record<AdminRole, Permission[]> = {
   super_admin: ALL,
-  operations_admin: [P.reviewVendors, P.moderateListings, P.viewReservations, P.manageUsers],
+  operations_admin: [P.reviewVendors, P.reviewDonors, P.moderateListings, P.viewReservations, P.manageUsers],
   finance_admin: [P.viewPayments, P.viewReservations, P.viewAudit],
   content_moderator: [P.moderateListings],
 };

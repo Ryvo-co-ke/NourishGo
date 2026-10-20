@@ -14,6 +14,7 @@ export type NavIcon =
   | "scan"
   | "store"
   | "vendors"
+  | "donors"
   | "shield"
   | "flag"
   | "calendar"
@@ -55,6 +56,7 @@ export const ADMIN_NAV: NavSection[] = [
     items: [
       { label: "Dashboard", href: ROUTES.admin.dashboard, icon: "dashboard", permission: PERMISSIONS.viewAdminDashboard, exact: true },
       { label: "Vendors", href: ROUTES.admin.vendors, icon: "vendors", permission: PERMISSIONS.reviewVendors },
+      { label: "Donor requests", href: ROUTES.admin.donors, icon: "donors", permission: PERMISSIONS.reviewDonors },
       { label: "Food listings", href: ROUTES.admin.listings, icon: "listings", permission: PERMISSIONS.moderateListings },
       { label: "Moderation queue", href: ROUTES.admin.moderation, icon: "flag", permission: PERMISSIONS.moderateListings },
       { label: "Reservations", href: ROUTES.admin.reservations, icon: "calendar", permission: PERMISSIONS.viewReservations },

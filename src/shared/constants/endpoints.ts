@@ -40,6 +40,9 @@ export const API = {
     apply: "/api/vendors/apply",
     me: "/api/vendors/me",
   },
+  donors: {
+    apply: "/api/donors/apply",
+  },
   admin: {
     vendorDecision: (id: string) => `/api/admin/vendors/${id}`,
     vendorVerification: (id: string) => `/api/admin/vendors/${id}/verification`,
@@ -57,6 +60,7 @@ export const ROUTES = {
   food: (slug: string) => `/food/${slug}`,
   impact: "/impact",
   becomeVendor: "/become-a-vendor",
+  becomeDonor: "/become-a-donor",
   login: "/login",
   register: "/register",
   forgotPassword: "/forgot-password",
@@ -88,6 +92,7 @@ export const ROUTES = {
     dashboard: "/admin",
     account: "/admin/account",
     vendors: "/admin/vendors",
+    donors: "/admin/donors",
     listings: "/admin/listings",
     moderation: "/admin/moderation",
     reservations: "/admin/reservations",

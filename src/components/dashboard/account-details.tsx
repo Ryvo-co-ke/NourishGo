@@ -11,6 +11,7 @@ const PERMISSION_LABELS: Record<Permission, string> = {
   "vendor:view_sales": "View your sales",
   "admin:dashboard": "View the admin dashboard",
   "vendor:review": "Review vendor applications",
+  "donor:review": "Review donor requests",
   "listing:moderate": "Moderate food listings",
   "reservation:view_all": "View all reservations",
   "payment:view_all": "View payments",

@@ -19,6 +19,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ["About us", ROUTES.about],
       ["Contact", ROUTES.contact],
       ["Become a vendor", ROUTES.becomeVendor],
+      ["Become a donor", ROUTES.becomeDonor],
     ],
   },
   {

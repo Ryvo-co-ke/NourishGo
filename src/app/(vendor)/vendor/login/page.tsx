@@ -12,7 +12,7 @@ export default async function VendorLoginPage({ searchParams }: { searchParams: 
   const { next } = await searchParams;
   return (
     <AuthCard audience="vendor" eyebrow="Vendor portal" title="Welcome back, partner" subtitle="Manage listings, verify pickups and track your sales.">
-      <LoginForm next={next} showRegister={false} hint="Demo vendor: mamaoliech@vendors.co.ke · Vendor@12345" />
+      <LoginForm next={next} showRegister={false} />
     </AuthCard>
   );
 }
