@@ -4,8 +4,8 @@ export const ASSETS = {
   logoMark: "/images/favicon.png",
   favicon: "/images/favicon.png",
   ogImage: "/images/og-image.png",
-  aboutHero: "/images/about-hero.jpg",
-  aboutTeam: "/images/team-food-rescue.jpg",
+  aboutHero: "https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=1200&q=80&auto=format&fit=crop",
+  aboutTeam: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1200&q=80&auto=format&fit=crop",
   heroImages: [
     "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&q=80",
     "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=900&q=80",

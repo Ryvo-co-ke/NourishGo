@@ -128,7 +128,7 @@ export default async function AboutPage() {
           {FOUNDER_LIST.map((founder) => (
             <div key={founder.slug} className="group space-y-4">
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-stone-100">
-                <Link href={ROUTES.founder(founder.slug)} className="block h-full">
+                <Link href={ROUTES.founder(founder.slug)} className="relative block h-full">
                   <Image
                     src={founder.image}
                     alt={founder.imageAlt}

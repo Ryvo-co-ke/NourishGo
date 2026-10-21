@@ -6,6 +6,7 @@ import { Errors } from "@/shared/errors";
 export const POST = route(async (request) => {
   const user = await requireUser();
   const { target } = await parseBody(request, uploadTargetSchema);
-  if (user.role === "consumer" && target !== "vendors") throw Errors.forbidden();
+  if (user.role === "consumer" && target !== "avatars") throw Errors.forbidden();
+  if (user.role !== "consumer" && target === "avatars") throw Errors.forbidden();
   return ok(mediaService.signUpload(user.id, target));
 });

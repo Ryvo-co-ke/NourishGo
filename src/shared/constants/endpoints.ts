@@ -10,6 +10,9 @@ export const API = {
     forgotPassword: "/api/auth/forgot-password",
     resetPassword: "/api/auth/reset-password",
   },
+  account: {
+    me: "/api/account/me",
+  },
   listings: {
     list: "/api/listings",
     create: "/api/listings",

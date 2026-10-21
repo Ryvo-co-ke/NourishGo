@@ -51,7 +51,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
 export const ADMIN_ROLE_PERMISSIONS: Record<AdminRole, Permission[]> = {
   super_admin: ALL,
   operations_admin: [P.reviewVendors, P.reviewDonors, P.moderateListings, P.viewReservations, P.manageUsers],
-  finance_admin: [P.viewPayments, P.viewReservations, P.viewAudit],
+  finance_admin: [P.viewPayments, P.viewReservations],
   content_moderator: [P.moderateListings],
 };
 

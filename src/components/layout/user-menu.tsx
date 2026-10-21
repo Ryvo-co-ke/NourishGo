@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { LayoutDashboard, LifeBuoy, LogOut, Menu, Receipt, UserRound } from "lucide-react";
@@ -73,8 +74,8 @@ export function UserMenu({ user, links }: { user: SessionUserDTO | null; links: 
         aria-controls="site-account-menu"
       >
         <Menu className="h-4 w-4 text-stone-600" />
-        <span className="grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-ink text-[10px] font-bold uppercase tracking-wide text-white">
-          {user ? initials(user.name) : "me"}
+        <span className="relative grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-ink text-[10px] font-bold uppercase tracking-wide text-white">
+          {user?.avatarUrl ? <Image src={user.avatarUrl} alt="" fill sizes="28px" className="object-cover" /> : user ? initials(user.name) : "me"}
         </span>
       </button>
       {open && (

@@ -43,6 +43,20 @@
       "when": 1792530025243,
       "tag": "0005_donor_applications",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1792531737463,
+      "tag": "0006_archive_consumer_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1792532332396,
+      "tag": "0007_consumer_profile_avatar",
+      "breakpoints": true
     }
   ]
 }

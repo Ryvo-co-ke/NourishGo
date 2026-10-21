@@ -45,6 +45,7 @@ export const adminService = {
     if (admin.id === userId) throw Errors.rule("You cannot change your own account status.");
     const target = await userRepository.findById(userId);
     if (!target) throw Errors.notFound("User");
+    if (target.archivedAt) throw Errors.rule("Archived accounts cannot be reactivated or suspended.");
     if (target.adminRole === "super_admin" && admin.adminRole !== "super_admin") {
       throw Errors.forbidden("Only a super admin can change another super admin.");
     }

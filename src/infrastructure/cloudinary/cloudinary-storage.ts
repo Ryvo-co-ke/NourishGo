@@ -24,7 +24,9 @@ export class CloudinaryStorage implements MediaStorage {
       folder: `${CLOUDINARY_FOLDER}/${folder}`,
       timestamp: String(Math.floor(Date.now() / 1000)),
       allowed_formats: "jpg,jpeg,png,webp",
-      transformation: "c_limit,w_2400,h_2400,q_auto:good",
+      transformation: folder.includes("/avatars/") || folder.startsWith("avatars/")
+        ? "c_limit,w_1200,h_1200,q_auto:good,f_auto"
+        : "c_limit,w_2400,h_2400,q_auto:good",
     };
     return {
       uploadUrl: `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,

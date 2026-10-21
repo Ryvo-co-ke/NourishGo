@@ -16,7 +16,7 @@ export interface LegalDocument {
 }
 
 const CONTACT = `Questions about this document? Email ${BRAND.supportEmail} and we'll respond within five working days.`;
-const UPDATED = "1 October 2026";
+const UPDATED = "21 October 2026";
 
 export const LEGAL_DOCUMENTS: Record<LegalDocument["slug"], LegalDocument> = {
   terms: {
@@ -38,7 +38,8 @@ export const LEGAL_DOCUMENTS: Record<LegalDocument["slug"], LegalDocument> = {
         bullets: [
           "You must be at least 18 years old to create an account.",
           "Give accurate details and keep your password private. You are responsible for activity under your account.",
-          "One person, one account. Vendors may hold one store per registered business.",
+          "Keep one active consumer account. If you close your consumer account, you may register again with the same email address; the new account will be separate from your archived account and its order history.",
+          "Vendors may hold one store per registered business.",
           "Tell us immediately at " + BRAND.supportEmail + " if you think someone else is using your account.",
         ],
       },
@@ -94,7 +95,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocument["slug"], LegalDocument> = {
       {
         heading: "8. Suspension and ending your account",
         paragraphs: [
-          "You can close your account at any time by contacting us. We may suspend or close an account that breaks these terms, puts people at risk, or is used fraudulently. We will tell you why unless we are legally prevented from doing so.",
+          "You can close your consumer account from your account page. We archive closed accounts rather than erase linked order, payment, safety and audit records that we need to retain for legal, accounting, security or dispute-resolution purposes. Your email address becomes available for a new registration; a new account does not restore access to the archived account or its history. We may suspend or close an account that breaks these terms, puts people at risk, or is used fraudulently. We will tell you why unless we are legally prevented from doing so.",
         ],
       },
       {
@@ -124,7 +125,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocument["slug"], LegalDocument> = {
       {
         heading: "2. What we collect",
         bullets: [
-          "Account details: name, email address, phone number and a securely hashed password.",
+          "Account details: name, email address, phone number, optional profile photograph and a securely hashed password.",
           "Vendor details: business name, type, address, contact number and licence or food-handler reference.",
           "Transaction data: reservations, pickup codes, payment references, amounts and status.",
           "Content you provide: listing text and photographs, and reports you submit about listings.",
@@ -147,7 +148,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocument["slug"], LegalDocument> = {
         bullets: [
           "Vendors: your name and order details, so they can prepare and hand over your food.",
           "Paystack: to process payments securely.",
-          "Cloudinary: to host listing images uploaded by vendors.",
+          "Cloudinary: to host listing images uploaded by vendors and optional profile photographs uploaded by account holders.",
           "Our email provider: to deliver transactional messages.",
           "Google: to provide Google Analytics usage measurement when it is enabled.",
           "Authorities: where we are legally required to disclose information.",
@@ -156,7 +157,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocument["slug"], LegalDocument> = {
       {
         heading: "5. How long we keep it",
         paragraphs: [
-          "Account data is kept while your account is open. Transaction and audit records are kept for seven years to meet tax, accounting and food-safety obligations. Password reset tokens expire within the hour and are deleted afterwards.",
+          "Active account data is kept while your account is open. When a consumer closes an account, the account is archived and its identity and linked records are retained so orders, payments, safety issues and audit history remain traceable. Archived records are not used to authenticate the closed account; its email may be used for a new, separate registration. Transaction and audit records are kept for seven years to meet tax, accounting and food-safety obligations. Password reset tokens expire within the hour and are deleted afterwards.",
         ],
       },
       {
@@ -165,6 +166,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocument["slug"], LegalDocument> = {
           "Ask for a copy of the personal data we hold about you.",
           "Ask us to correct data that is wrong or incomplete.",
           "Ask us to delete data we no longer need to keep.",
+          "Close your consumer account from your account page. Some account and transaction information will remain archived where retention is required for legal, accounting, safety, security or audit purposes.",
           "Object to, or ask us to restrict, certain processing.",
           "Complain to the Office of the Data Protection Commissioner (ODPC) in Kenya.",
         ],

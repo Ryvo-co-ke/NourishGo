@@ -15,7 +15,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <PageHeader title="Users" description="Buyers, vendors and staff. Suspended users cannot sign in." />
+      <PageHeader title="Users" description="Buyers, vendors and staff. Suspended and archived accounts cannot sign in." />
       <form className="mb-4 max-w-sm"><Input name="q" defaultValue={q} placeholder="Search name or email…" /></form>
       <DataTable
         rows={users}
@@ -23,7 +23,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
         columns={[
           { header: "Name", cell: (u) => <div><p className="font-bold text-ink">{u.name}</p><p className="text-xs text-stone-500">{u.email}</p></div> },
           { header: "Role", cell: (u) => <Badge tone={u.role === "admin" ? "ink" : u.role === "vendor" ? "amber" : "green"}>{u.adminRole ? ADMIN_ROLE_LABEL[u.adminRole] : u.role}</Badge> },
-          { header: "Status", cell: (u) => <StatusPill status={u.status} /> },
+          { header: "Status", cell: (u) => u.archivedAt ? <Badge tone="stone">Archived</Badge> : <StatusPill status={u.status} /> },
           { header: "Last login", cell: (u) => (u.lastLoginAt ? formatDateTime(u.lastLoginAt) : "—") },
           { header: "Joined", cell: (u) => formatDateTime(u.createdAt) },
           {
@@ -31,6 +31,8 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
             cell: (u) =>
               u.id === admin.id ? (
                 <span className="text-xs text-stone-400">You</span>
+              ) : u.archivedAt ? (
+                <span className="text-xs text-stone-400">Archived</span>
               ) : u.status === "active" ? (
                 <ActionButton endpoint={API.admin.userStatus(u.id)} method="PATCH" body={{ status: "suspended" }} variant="ghost" confirm={`Suspend ${u.name}?`}>Suspend</ActionButton>
               ) : (

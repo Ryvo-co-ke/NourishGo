@@ -11,12 +11,13 @@ export function DashboardShell({ user, catalogue, loginHref, avatarUrl, children
   const sections = filterNav(catalogue, user.permissions);
   const roleLabel = user.adminRole ? ADMIN_ROLE_LABEL[user.adminRole] : user.role === "vendor" ? "Vendor" : "Member";
   const accountHref = user.role === "vendor" ? ROUTES.vendor.account : ROUTES.admin.account;
+  const profileAvatar = user.avatarUrl ?? avatarUrl;
   return (
     <div className="min-h-screen bg-stone-50/60">
-      <Sidebar sections={sections} user={{ name: user.name, email: user.email, roleLabel, avatarUrl }} loginHref={loginHref} />
+      <Sidebar sections={sections} user={{ name: user.name, email: user.email, roleLabel, avatarUrl: profileAvatar }} loginHref={loginHref} />
       <main className="lg:pl-[256px]">
         <DashboardHeader
-          user={{ name: user.name, email: user.email, roleLabel, avatarUrl }}
+          user={{ name: user.name, email: user.email, roleLabel, avatarUrl: profileAvatar }}
           sections={sections}
           accountHref={accountHref}
           loginHref={loginHref}

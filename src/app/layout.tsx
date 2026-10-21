@@ -56,7 +56,7 @@ export const viewport: Viewport = { themeColor: THEME.colors.brand[600], colorSc
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-KE" className={jakarta.variable}>
-      <head>
+      <head suppressHydrationWarning>
         <style dangerouslySetInnerHTML={{ __html: themeToCssVariables() }} />
       </head>
       <body className="min-h-screen bg-white font-sans text-ink antialiased">

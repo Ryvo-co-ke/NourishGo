@@ -1,4 +1,4 @@
-import { and, count, desc, eq, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { db, type DbExecutor } from "@/db";
 import { users, type NewUserRow } from "@/db/schema";
 import type { UserRole } from "@/shared/constants/permissions";
@@ -7,8 +7,17 @@ import { matchAnyText, searchRankOrder } from "./search-utils";
 export const userRepository = {
   findById: async (id: string) => (await db.select().from(users).where(eq(users.id, id)).limit(1))[0] ?? null,
 
+  findProfileById: async (id: string) =>
+    (await db.select({
+      name: users.name,
+      email: users.email,
+      phone: users.phone,
+      avatarUrl: users.avatarUrl,
+      avatarPublicId: users.avatarPublicId,
+    }).from(users).where(and(eq(users.id, id), isNull(users.archivedAt))).limit(1))[0] ?? null,
+
   findByEmail: async (email: string, executor: DbExecutor = db) =>
-    (await executor.select().from(users).where(eq(users.email, email.toLowerCase())).limit(1))[0] ?? null,
+    (await executor.select().from(users).where(and(eq(users.email, email.toLowerCase()), isNull(users.archivedAt))).limit(1))[0] ?? null,
 
   create: async (input: NewUserRow, executor: DbExecutor = db) =>
     (await executor.insert(users).values({ ...input, email: input.email.toLowerCase() }).returning())[0],
@@ -41,6 +50,7 @@ export const userRepository = {
         role: users.role,
         adminRole: users.adminRole,
         status: users.status,
+        archivedAt: users.archivedAt,
         lastLoginAt: users.lastLoginAt,
         createdAt: users.createdAt,
       })
